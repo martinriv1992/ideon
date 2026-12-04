@@ -58,7 +58,8 @@ export function MarketingHeader({ isAuthenticated }: { isAuthenticated: boolean 
               key={l.href}
               href={l.href}
               {...(l.external ? { target: "_blank", rel: "noopener" } : {})}
-              className="px-2.5 py-2 text-[13.5px] text-fg-muted hover:text-fg transition-colors rounded-md whitespace-nowrap"
+              // El enlace externo solo cabe en pantallas anchas; en las demás queda en el menú móvil y en /crm.
+              className={cn("px-2.5 py-2 text-[13.5px] text-fg-muted hover:text-fg transition-colors rounded-md whitespace-nowrap", l.external && "hidden min-[1360px]:inline")}
             >
               {l.label}
             </a>
