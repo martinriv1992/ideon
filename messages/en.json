@@ -1032,7 +1032,7 @@
   },
   "attachments": {
     "button": "Attach",
-    "hint": "Photos (JPG, PNG, WebP, GIF, SVG) and documents (PDF, Word, Excel, PowerPoint, TXT, CSV) up to 10 MB. The AI reads the documents and uses the photos on your site.",
+    "hint": "Photos (JPG, PNG, WebP, GIF, SVG) and documents (PDF, Word, Excel, PowerPoint, TXT, CSV, HTML) up to 10 MB. The AI reads the documents and uses the photos on your site.",
     "unsupported": "Unsupported file type: {name}",
     "tooLarge": "\"{name}\" is larger than 10 MB",
     "tooMany": "Up to {max} attachments",

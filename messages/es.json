@@ -1032,7 +1032,7 @@
   },
   "attachments": {
     "button": "Adjuntar",
-    "hint": "Fotos (JPG, PNG, WebP, GIF, SVG) y documentos (PDF, Word, Excel, PowerPoint, TXT, CSV) de hasta 10 MB. La IA lee los documentos y usa las fotos en tu sitio.",
+    "hint": "Fotos (JPG, PNG, WebP, GIF, SVG) y documentos (PDF, Word, Excel, PowerPoint, TXT, CSV, HTML) de hasta 10 MB. La IA lee los documentos y usa las fotos en tu sitio.",
     "unsupported": "Tipo de archivo no admitido: {name}",
     "tooLarge": "«{name}» supera los 10 MB",
     "tooMany": "Máximo {max} adjuntos",

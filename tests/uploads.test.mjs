@@ -13,7 +13,16 @@ test("classifyUpload distingue imágenes, documentos y tipos no admitidos", () =
   assert.equal(classifyUpload({ name: "carta.pdf", type: "application/pdf" }), "asset");
   assert.equal(classifyUpload({ name: "precios.xlsx", type: "" }), "asset");
   assert.equal(classifyUpload({ name: "virus.exe", type: "application/x-msdownload" }), null);
-  assert.equal(classifyUpload({ name: "pagina.html", type: "text/html" }), null);
+  // HTML: se admite como documento que la IA lee como texto; nunca se publica ni se sirve como página.
+  assert.equal(classifyUpload({ name: "pagina.html", type: "text/html" }), "asset");
+  assert.equal(classifyUpload({ name: "Pagina.HTM", type: "" }), "asset");
+  for (const n of ["pagina.html", "pagina.htm"]) {
+    assert.equal(assetTypeFor(n).reference, true);
+    assert.equal(assetTypeFor(n).site, false);
+    assert.equal(assetTypeFor(n).mime, "text/plain");
+  }
+  assert.equal(classifyUpload({ name: "pagina.html.exe", type: "text/html" }), null);
+  assert.equal(classifyUpload({ name: "script.js", type: "text/javascript" }), null);
   assert.equal(assetTypeFor("Catálogo.PDF").reference, true);
   assert.equal(assetTypeFor("descarga.zip").reference, false);
   assert.equal(assetTypeFor("descarga.zip").site, true);

@@ -3,7 +3,7 @@ import { docxText, normalize, pptxText, xlsxText } from "./office";
 
 /**
  * Extracción de texto de los documentos del cliente para que los agentes los lean.
- * PDF con unpdf; DOCX/XLSX/PPTX leyendo el XML del paquete Office; texto plano tal cual.
+ * PDF con unpdf; DOCX/XLSX/PPTX leyendo el XML del paquete Office; texto plano (y HTML) tal cual.
  */
 
 export const MAX_STORED_CHARS = 60_000;
@@ -18,7 +18,7 @@ export async function extractText(ext: string, data: ArrayBuffer): Promise<Extra
       case "docx": text = await docxText(data); break;
       case "xlsx": text = await xlsxText(data); break;
       case "pptx": text = await pptxText(data); break;
-      case "txt": case "md": case "csv": case "json":
+      case "txt": case "md": case "csv": case "json": case "html": case "htm": // el HTML se lee como texto, sin interpretarlo
         text = new TextDecoder("utf-8", { fatal: false }).decode(data); break;
       default: return { status: "unsupported", text: null };
     }

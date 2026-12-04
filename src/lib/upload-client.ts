@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { MAX_UPLOAD_BYTES, classifyUpload, labelFromName, type UploadKind } from "@/lib/uploads";
+import { MAX_UPLOAD_BYTES, assetTypeFor, classifyUpload, labelFromName, type UploadKind } from "@/lib/uploads";
 
 /**
  * Subida desde el navegador en tres pasos: el servidor valida y firma la subida,
@@ -51,7 +51,9 @@ export async function uploadToProject<T = unknown>(projectId: string, file: File
 
   const signed = await post<{ uploadId: string; bucket: string; path: string; token: string }>(
     `/api/projects/${projectId}/uploads`, { kind, name: file.name, type, size: blob.size });
-  const { error } = await createClient().storage.from(signed.bucket).uploadToSignedUrl(signed.path, signed.token, blob, { contentType: type || "application/octet-stream" });
+  // El HTML se guarda como text/plain (el tipo de la lista admitida), no como text/html: así nunca se ejecuta si alguien abre el objeto.
+  const contentType = kind === "asset" && assetTypeFor(file.name)?.mime === "text/plain" ? "text/plain" : type;
+  const { error } = await createClient().storage.from(signed.bucket).uploadToSignedUrl(signed.path, signed.token, blob, { contentType: contentType || "application/octet-stream" });
   if (error) throw new UploadError(error.message || "Falló la subida a Storage");
   const row = await post<T>(`/api/projects/${projectId}/uploads/complete`, {
     kind, uploadId: signed.uploadId, path: signed.path, name: file.name, label: opts.label ?? labelFromName(file.name),

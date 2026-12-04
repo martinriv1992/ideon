@@ -32,6 +32,10 @@ export const ASSET_TYPES: AssetType[] = [
   { ext: "md", mime: "text/markdown", reference: true, site: false, defaultSite: false },
   { ext: "csv", mime: "text/csv", reference: true, site: true, defaultSite: false },
   { ext: "json", mime: "application/json", reference: true, site: false, defaultSite: false },
+  // HTML del cliente (p. ej. su página actual): la IA lo lee como texto. Nunca se publica ni se sirve
+  // (site: false) y se guarda como text/plain para que ningún navegador lo ejecute en el dominio de la app.
+  { ext: "html", mime: "text/plain", reference: true, site: false, defaultSite: false },
+  { ext: "htm", mime: "text/plain", reference: true, site: false, defaultSite: false },
   { ext: "zip", mime: "application/zip", reference: false, site: true, defaultSite: true },
   { ext: "svg", mime: "image/svg+xml", reference: false, site: true, defaultSite: true },
   { ext: "ico", mime: "image/x-icon", reference: false, site: true, defaultSite: true },
