@@ -1148,6 +1148,7 @@
       "pricing": "Pricing",
       "contact": "Contact",
       "consult": "Book a consultation",
+      "crmDemo": "CRM demo",
       "app": "Build with AI"
     },
     "hero": {
@@ -1426,6 +1427,8 @@
       "subtitle": "For sales teams that want to stop losing deals in spreadsheets and chats.",
       "cta": "Book a free consultation",
       "ctaDemo": "Try the demo",
+      "ctaLiveDemo": "See the CRM demo",
+      "liveDemoNote": "Demo with sample data; nothing you do there is real.",
       "modulesTitle": "What's included",
       "modules": [
         {

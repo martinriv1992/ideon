@@ -1148,6 +1148,7 @@
       "pricing": "Precios",
       "contact": "Contacto",
       "consult": "Agenda una consulta",
+      "crmDemo": "Demo CRM",
       "app": "Crear con IA"
     },
     "hero": {
@@ -1426,6 +1427,8 @@
       "subtitle": "Para equipos comerciales que quieren dejar de perder oportunidades en hojas de cálculo y chats.",
       "cta": "Agenda una consulta gratuita",
       "ctaDemo": "Probar la demo",
+      "ctaLiveDemo": "Ver demo del CRM",
+      "liveDemoNote": "Demo con datos ficticios: nada de lo que hagas ahí es real.",
       "modulesTitle": "Qué incluye",
       "modules": [
         {

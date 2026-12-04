@@ -33,10 +33,12 @@ export default async function CrmPage({ params }: { params: Promise<{ locale: st
             <p className="text-[13px] font-medium text-accent">{t("eyebrow")}</p>
             <h1 className="mt-3 text-4xl sm:text-5xl font-semibold tracking-tight text-balance">{t("title")}</h1>
             <p className="mt-5 text-lg text-fg-muted leading-relaxed">{t("subtitle")}</p>
-            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
               <CtaLink href={`/${locale}/contact?solution=crm&intent=meeting`} track="meeting_cta_clicked" trackLabel="crm_hero">{t("cta")} <ArrowRight className="size-4" aria-hidden /></CtaLink>
               <CtaLink href="/demo/ideon-crm" variant="secondary" external>{t("ctaDemo")} <ExternalLink className="size-4" aria-hidden /></CtaLink>
+              <CtaLink href="https://crm.ideonapp.com" variant="secondary" external>{t("ctaLiveDemo")} <ExternalLink className="size-4" aria-hidden /></CtaLink>
             </div>
+            <p className="mt-3 text-[13px] text-fg-subtle">{t("liveDemoNote")}</p>
             {locale === "en" && <p className="mt-3 text-[13px] text-fg-subtle">{tp("spanishOnly")}</p>}
           </div>
           <a href="/demo/ideon-crm" target="_blank" rel="noreferrer" className="block group">

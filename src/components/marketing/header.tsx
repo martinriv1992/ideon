@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { LocaleSwitcher } from "./locale-switcher";
 import { cn } from "@/lib/utils";
 
+const CRM_DEMO_URL = "https://crm.ideonapp.com";
+
 export function MarketingHeader({ isAuthenticated }: { isAuthenticated: boolean }) {
   const t = useTranslations("nav");
   const ts = useTranslations("site.nav");
@@ -24,7 +26,7 @@ export function MarketingHeader({ isAuthenticated }: { isAuthenticated: boolean 
   }, []);
 
   // Enlaces absolutos: funcionan también desde páginas que no son la portada (p. ej. Ejemplos).
-  const links = [
+  const links: { href: string; label: string; external?: boolean }[] = [
     { href: `/${locale}#solutions`, label: ts("solutions") },
     { href: `/${locale}/inventory`, label: ts("inventory") },
     { href: `/${locale}/crm`, label: ts("crm") },
@@ -32,6 +34,8 @@ export function MarketingHeader({ isAuthenticated }: { isAuthenticated: boolean 
     { href: `/${locale}/portfolio`, label: ts("portfolio") },
     { href: `/${locale}#pricing`, label: ts("pricing") },
     { href: `/${locale}/contact`, label: ts("contact") },
+    // Demo del CRM nuevo: vive aparte, en su propio subdominio, y abre en otra pestaña.
+    { href: CRM_DEMO_URL, label: ts("crmDemo"), external: true },
   ];
 
   return (
@@ -53,6 +57,7 @@ export function MarketingHeader({ isAuthenticated }: { isAuthenticated: boolean 
             <a
               key={l.href}
               href={l.href}
+              {...(l.external ? { target: "_blank", rel: "noopener" } : {})}
               className="px-2.5 py-2 text-[13.5px] text-fg-muted hover:text-fg transition-colors rounded-md whitespace-nowrap"
             >
               {l.label}
@@ -98,6 +103,7 @@ export function MarketingHeader({ isAuthenticated }: { isAuthenticated: boolean 
               <a
                 key={l.href}
                 href={l.href}
+                {...(l.external ? { target: "_blank", rel: "noopener" } : {})}
                 onClick={() => setOpen(false)}
                 className="px-3 py-2.5 text-[15px] text-fg-muted hover:text-fg rounded-md"
               >
