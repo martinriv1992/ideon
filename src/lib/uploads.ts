@@ -63,6 +63,18 @@ export function classifyUpload(file: { name: string; type: string }): UploadKind
   return assetTypeFor(file.name) ? "asset" : null;
 }
 
+/**
+ * Cuerpo que se entrega al almacén. Los archivos de texto de la lista admitida (incluido el HTML) se
+ * reenvuelven como text/plain: Storage guarda el tipo del propio Blob (la opción contentType no cuenta
+ * cuando el cuerpo es un Blob), así que hay que cambiar el Blob y no solo la opción. El resto no se toca.
+ */
+export function storageBody(kind: UploadKind, name: string, blob: Blob, type: string): { blob: Blob; type: string } {
+  if (kind === "asset" && assetTypeFor(name)?.mime === "text/plain" && blob.type !== "text/plain") {
+    return { blob: new File([blob], name, { type: "text/plain" }), type: "text/plain" };
+  }
+  return { blob, type };
+}
+
 /** Nombre legible a partir del nombre de archivo: «carta_2025-v2.pdf» → «carta 2025 v2». */
 export function labelFromName(name: string, max = 80) {
   return name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max) || "archivo";

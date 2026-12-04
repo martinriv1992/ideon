@@ -5,7 +5,7 @@ import JSZip from "jszip";
 import { allocateDocs, referenceDocs, fileCatalog, developerUser, consultantUser, DOC_BUDGET } from "../dist-tests/features/agents/prompts.js";
 import { runQa } from "../dist-tests/features/agents/qa.js";
 import { docxText, xlsxText, pptxText } from "../dist-tests/features/assets/office.js";
-import { classifyUpload, assetTypeFor, safeFileName, labelFromName, estimateTokens } from "../dist-tests/lib/uploads.js";
+import { classifyUpload, assetTypeFor, safeFileName, labelFromName, estimateTokens, storageBody } from "../dist-tests/lib/uploads.js";
 
 test("classifyUpload distingue imágenes, documentos y tipos no admitidos", () => {
   assert.equal(classifyUpload({ name: "logo.svg", type: "image/svg+xml" }), "image");
@@ -26,6 +26,25 @@ test("classifyUpload distingue imágenes, documentos y tipos no admitidos", () =
   assert.equal(assetTypeFor("Catálogo.PDF").reference, true);
   assert.equal(assetTypeFor("descarga.zip").reference, false);
   assert.equal(assetTypeFor("descarga.zip").site, true);
+});
+
+test("el HTML se entrega al almacén como text/plain y el resto conserva su tipo", async () => {
+  for (const [name, type] of [["pagina.html", "text/html"], ["VIEJA.HTM", "text/html"], ["sin-tipo.html", ""]]) {
+    const f = new File(["<h1>Hola</h1><script>alert(1)</script>"], name, { type });
+    const out = storageBody("asset", name, f, f.type);
+    assert.equal(out.blob.type, "text/plain", name);
+    assert.equal(out.type, "text/plain", name);
+    assert.equal(await out.blob.text(), await f.text(), name); // mismo contenido, solo cambia el tipo
+  }
+  const docx = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  for (const [name, type] of [["carta.pdf", "application/pdf"], ["contrato.docx", docx], ["notas.txt", "text/plain"], ["datos.csv", "text/csv"]]) {
+    const f = new File(["x"], name, { type });
+    const out = storageBody("asset", name, f, f.type);
+    assert.equal(out.blob, f, name); // el mismo objeto, sin reenvolver
+    assert.equal(out.type, type, name);
+  }
+  const img = new File(["x"], "foto.png", { type: "image/png" });
+  assert.equal(storageBody("image", "foto.png", img, img.type).blob, img);
 });
 
 test("nombres seguros y etiquetas legibles", () => {
