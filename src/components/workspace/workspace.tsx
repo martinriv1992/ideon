@@ -18,6 +18,7 @@ import type { ProjectDetail } from "@/features/projects/queries";
 import type { Json, Message } from "@/types/database.types";
 import { cn, formatDate } from "@/lib/utils";
 import { uploadToProject } from "@/lib/upload-client";
+import { AttachmentPicker } from "@/components/app/attachment-picker";
 import { BuyDomainCard, ChangesCard, DomainOrderCard, LaunchPanel, ProspectCard } from "@/components/workspace/launch-panel";
 import { AppTeamCard } from "@/components/workspace/app-team-card";
 import { ASSET_ACCEPT, IMAGE_ACCEPT, MAX_ASSETS, MAX_IMAGES, assetTypeFor, classifyUpload, estimateTokens } from "@/lib/uploads";
@@ -124,7 +125,7 @@ export function Workspace({ detail }: { detail: ProjectDetail }) {
         <section className={cn("h-[calc(100dvh-6.25rem)] lg:h-auto lg:min-h-0 flex-col lg:border-r border-border", mobileTab === "chat" ? "flex" : "hidden lg:flex")}>
           <Tabs value={leftTab} onChange={setLeftTab} items={[{ key: "conversation", label: t("conversation"), icon: MessageSquare }, { key: "history", label: t("history"), icon: History }]} />
           {leftTab === "conversation" ? (
-            <Conversation teamAuthorIds={detail.teamAuthorIds}
+            <Conversation projectId={project.id} teamAuthorIds={detail.teamAuthorIds}
               messages={messages}
               busy={busy ?? (activeRun ? activeRun.step : null)}
               error={error}
@@ -253,8 +254,8 @@ function Field({ label, children }: { label: string; children?: React.ReactNode 
 }
 
 /* ------------------------------------------------------------- conversación */
-function Conversation({ teamAuthorIds, messages, busy, error, disabled, canAnswer, onSend, onRetryBuild, onOpenProposal, waitingApproval, previewNote, onOpenPublish, noteAction }: {
-  teamAuthorIds: string[]; messages: Message[]; busy: string | null; error: string | null; disabled: boolean; canAnswer: boolean;
+function Conversation({ projectId, teamAuthorIds, messages, busy, error, disabled, canAnswer, onSend, onRetryBuild, onOpenProposal, waitingApproval, previewNote, onOpenPublish, noteAction }: {
+  projectId: string; teamAuthorIds: string[]; messages: Message[]; busy: string | null; error: string | null; disabled: boolean; canAnswer: boolean;
   onSend: (c: string) => void; onRetryBuild: () => void; onOpenProposal: () => void; waitingApproval: boolean;
   previewNote: string | null; onOpenPublish: () => void; noteAction: string;
 }) {
@@ -262,6 +263,9 @@ function Conversation({ teamAuthorIds, messages, busy, error, disabled, canAnswe
   const [text, setText] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [other, setOther] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   useEffect(() => { bottomRef.current?.scrollIntoView({ block: "end" }); }, [messages.length, busy]);
 
@@ -270,6 +274,27 @@ function Conversation({ teamAuthorIds, messages, busy, error, disabled, canAnswe
   const questionActive = Boolean(lastQuestionMsg && canAnswer && !busy && messages.indexOf(lastQuestionMsg) > lastUserIdx);
 
   const submit = (content: string) => { const c = content.trim(); if (!c || busy || disabled) return; setText(""); setSelected([]); setOther(false); onSend(c); };
+
+  // Envío desde la caja de texto: primero sube los adjuntos al proyecto (los agentes los leen de ahí) y luego manda el mensaje.
+  const sendComposer = async () => {
+    const c = text.trim();
+    if ((!c && !files.length) || busy || disabled || uploading) return;
+    if (!files.length) { submit(c); return; }
+    setUploadError(null);
+    const sent: string[] = []; const failed: File[] = []; const errors: string[] = [];
+    for (const [i, f] of files.entries()) {
+      setUploading(t("attachUploading", { n: i + 1, total: files.length }));
+      try { await uploadToProject(projectId, f); sent.push(f.name); }
+      catch (e) { failed.push(f); errors.push(t("attachFailed", { name: f.name, error: e instanceof Error ? e.message : "error" })); }
+    }
+    setUploading(null); setFiles(failed);
+    if (errors.length) setUploadError(errors.join(" · "));
+    if (!sent.length) return;
+    const note = t("attachedNote", { names: sent.join(", ") });
+    submit(c ? `${c}
+
+${note}` : note);
+  };
 
   return (
     <>
@@ -344,7 +369,7 @@ function Conversation({ teamAuthorIds, messages, busy, error, disabled, canAnswe
         <div ref={bottomRef} />
       </div>
 
-      <form className="shrink-0 border-t border-border p-3" onSubmit={(e) => { e.preventDefault(); submit(text); }}>
+      <form className="shrink-0 border-t border-border p-3" onSubmit={(e) => { e.preventDefault(); void sendComposer(); }}>
         {previewNote && (
           <p className="mb-2 flex items-center justify-between gap-2 text-[12px] text-fg-muted">
             <span>{previewNote}</span>
@@ -354,13 +379,15 @@ function Conversation({ teamAuthorIds, messages, busy, error, disabled, canAnswe
         <div className="rounded-[12px] border border-border bg-surface focus-within:border-accent/60 transition-colors">
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={20000} disabled={disabled || Boolean(busy)}
             placeholder={waitingApproval ? t("inputWaitingApproval") : canAnswer ? t("inputAnswer") : t("inputChange")}
-            onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") submit(text); }}
+            onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") void sendComposer(); }}
             className="w-full bg-transparent resize-none outline-none px-3.5 pt-3 pb-1 text-[14px] leading-relaxed placeholder:text-fg-subtle disabled:opacity-50" />
-          <div className="flex items-center justify-between px-2 pb-2">
-            <span className="pl-1.5 text-[12px] text-fg-subtle">⌘↵</span>
-            <Button size="sm" type="submit" loading={Boolean(busy)} disabled={disabled}><Send className="size-3.5" /> {t("send")}</Button>
+          <div className="flex items-end justify-between gap-2 px-2 pb-2">
+            <AttachmentPicker files={files} onChange={setFiles} compact disabled={disabled || Boolean(busy) || Boolean(uploading)} className="min-w-0 flex-1" />
+            <span className="hidden sm:inline pb-2 text-[12px] text-fg-subtle">⌘↵</span>
+            <Button size="sm" type="submit" loading={Boolean(busy) || Boolean(uploading)} disabled={disabled} className="shrink-0"><Send className="size-3.5" /> {t("send")}</Button>
           </div>
         </div>
+        {(uploading || uploadError) && <p className={cn("mt-1.5 text-[12px]", uploadError && !uploading ? "text-danger" : "text-fg-subtle")} role={uploadError && !uploading ? "alert" : "status"}>{uploading ?? uploadError}</p>}
       </form>
     </>
   );
